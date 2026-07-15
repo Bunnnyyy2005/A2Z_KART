@@ -293,7 +293,7 @@ if st.session_state.step == "auth":
         tab1, tab2 = st.tabs(["Login", "Register"])
         
         with tab1:
-            st.subheader("Welcome 👋")
+            st.subheader("Assalaam Walekum 🙏")
             login_email = st.text_input("Email Address")
             login_pass = st.text_input("Password", type="password")
             if st.button("Login", use_container_width=True, type="primary"):
