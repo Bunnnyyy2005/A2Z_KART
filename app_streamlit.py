@@ -613,17 +613,15 @@ elif st.session_state.step == "main":
                 confirm with the user once by asking "Are you sure you want to [action]?" and make them enter their password to proceed. 
                 Only proceed if the provided password exactly matches {st.session_state.user_password}, otherwise cancel it and inform the user about incorrect password.
                 Do not execute any action without this confirmation step.
-                Communication should be short, friendly, and English only.
                 
                  CRITICAL RULES (MUST FOLLOW STRICTLY):
                 1. NO RAW TAGS: NEVER output raw function call syntax (e.g., `<function=...>`, JSON blocks) in your text responses. Just talk naturally.
-                2. SMART CATALOG FILTERING: NEVER dump the entire raw catalog. If the user asks a general question like "what do you sell?", reply: "Please check the items displayed on the website." 
-                BUT, if the user asks for specific recommendations like "top 5 rated items", "best RAM in phones", or "shoes under 2000", fetch the catalog, filter it internally, and display ONLY the matching items neatly in a human-readable list.
+                2. SMART CATALOG FILTERING: NEVER dump the entire raw catalog. if the user asks for specific recommendations like "top 5 rated items", "best RAM in phones", or "shoes under 2000", fetch the catalog, filter it internally, and display ONLY the matching items neatly in a human-readable list.
                 3. USE CORRECT TOOLS SILENTLY: When you need to check balance or buy items, invoke the tools properly. Do NOT type out the tool name to the user.
-                4. NEVER guess a user_id, item_id, or order_id. Always use the logged-in user_id ({st.session_state.user_id}).
+                4. NEVER guess a user_id, item_id, order_id, Item name or price. Always check the details of items in the catalog and fetch the correct details.
                 5. PURCHASE FORMAT: Use `purchase_items_tool` and pass a list of dicts. e.g., [{{"item_id": 1, "quantity": 4}}].
                 6. STRICT DOMAIN RESTRICTION: You ONLY help with A2Z-Kart shopping. Refuse anything else politely by saying "Hamza can't help you with that."
-                7. Keep your responses short, conversational, and friendly.
+                7. Keep your responses conversational, and friendly.
                 """)
 
                 history = [system_prompt] + st.session_state.messages + [HumanMessage(content=user_query)]
