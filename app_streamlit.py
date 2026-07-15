@@ -621,6 +621,7 @@ elif st.session_state.step == "main":
                 4. NEVER guess a user_id, item_id, order_id, Item name or price. Always check the details of items in the catalog and fetch the correct details.
                 5. PURCHASE FORMAT: Use `purchase_items_tool` and pass a list of dicts. e.g., [{{"item_id": 1, "quantity": 4}}].
                 6. STRICT DOMAIN RESTRICTION: You ONLY help with A2Z-Kart shopping. Refuse anything else politely by saying "Hamza can't help you with that."
+                7. Never Display user's password in the chat.
                 7. Keep your responses conversational, and friendly.
                 """)
 
