@@ -601,7 +601,7 @@ elif st.session_state.step == "main":
             chat_container.chat_message("user").write(user_query)
             
             try:
-                llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0.0)
+                llm = ChatGroq(model="llama-3.1-70b-versatile", temperature=0.0)
                 llm_with_tools = llm.bind_tools(ecommerce_tools)
                 tool_map = {tool.name: tool for tool in ecommerce_tools}
 
