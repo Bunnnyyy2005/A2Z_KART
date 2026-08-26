@@ -1,7 +1,7 @@
 <div align="center">
   <br />
   <img src="https://img.icons8.com/nolan/96/artificial-intelligence.png" alt="AI Agent"/>
-  <h1><b>NOVA: Autonomous E-Commerce Procurement Agent</b></h1>
+  <h1><b>A2ZKART: Autonomous E-Commerce Procurement Agent</b></h1>
   <p>An enterprise-grade B2B e-commerce platform driven by an autonomous AI agent, designed for seamless industrial procurement, real-time inventory management, and automated transaction processing.</p>
 
   <!-- Badges -->
