@@ -24,7 +24,7 @@
 
 ## 📖 1. Project Brief & Architecture
 
-NOVA replaces traditional, click-heavy e-commerce interfaces with an **Autonomous AI Agent**. Powered by large language models (`openai/gpt-oss-120b` via Groq) and orchestrated using **LangChain**, the agent natively handles the entire user journey—from natural language product discovery to placing orders and executing time-bound cancellations. 
+A2Zkart replaces traditional, click-heavy e-commerce interfaces with an **Autonomous AI Agent**. Powered by large language models (`openai/gpt-oss-120b` via Groq) and orchestrated using **LangChain**, the agent natively handles the entire user journey—from natural language product discovery to placing orders and executing time-bound cancellations. 
 
 The application utilizes a **Streamlit** frontend cached for sub-second UI responsiveness and is backed by a robust **PostgreSQL** cloud database for persistent transactional data. Strict domain limits are enforced via prompt engineering to ensure the agent operates exclusively within the procurement scope.
 
