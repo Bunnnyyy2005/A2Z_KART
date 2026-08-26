@@ -1,211 +1,133 @@
-🛒 A2Z-Kart — Agentic AI E-Commerce Copilot
+<div align="center">
+  <br />
+  <img src="https://img.icons8.com/nolan/96/artificial-intelligence.png" alt="AI Agent"/>
+  <h1><b>NOVA: Autonomous E-Commerce Procurement Agent</b></h1>
+  <p>An enterprise-grade B2B e-commerce platform driven by an autonomous AI agent, designed for seamless industrial procurement, real-time inventory management, and automated transaction processing.</p>
 
-A2Z-Kart is a full-stack, AI-native autonomous commerce platform. Instead of traditional click-heavy e-commerce navigation, users can browse, purchase, filter catalog recommendations, and manage order cancellations through natural language conversation powered by HAMZA (the Autonomous AI Copilot).
+  <!-- Badges -->
+  <p>
+    <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+    <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit" />
+    <img src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+    <img src="https://img.shields.io/badge/Groq-8A2BE2?style=for-the-badge&logo=groq&logoColor=white" alt="Groq" />
+    <img src="https://img.shields.io/badge/LangChain-121212?style=for-the-badge&logo=chainlink&logoColor=white" alt="LangChain" />
+  </p>
+  
+  <p>
+    <a href="https://a2zkart.streamlit.app" target="_blank">
+      <img src="https://img.shields.io/badge/🌐_Live_Demo-Click_Here-success?style=for-the-badge" alt="Live Demo" />
+    </a>
+  </p>
+</div>
 
-🔗 Quick Links
+---
 
-🌐 Live Web App: a2zkart.streamlit.app
+## 📖 1. Project Brief & Architecture
 
-📁 GitHub Repository: Bunnnyyy2005/A2Z_KART
+NOVA replaces traditional, click-heavy e-commerce interfaces with an **Autonomous AI Agent**. Powered by large language models (`openai/gpt-oss-120b` via Groq) and orchestrated using **LangChain**, the agent natively handles the entire user journey—from natural language product discovery to placing orders and executing time-bound cancellations. 
 
-📂 Drive Assets: Google Drive Folder
+The application utilizes a **Streamlit** frontend cached for sub-second UI responsiveness and is backed by a robust **PostgreSQL** cloud database for persistent transactional data. Strict domain limits are enforced via prompt engineering to ensure the agent operates exclusively within the procurement scope.
 
-🌟 Key Features
+---
 
-🤖 Autonomous Agentic Workflows: Powered by LangChain and Groq API (openai/gpt-oss-120b) utilizing strict tool-calling mechanisms for real-time DB transactions.
+## ⚙️ 2. How to Clone & Run Locally
 
-🔐 Security-Enforced Confirmations: Every database-altering action (order placement, vault deductions, cancellations) requires explicit user password verification within the AI chat window.
+### Prerequisites
+- **Python 3.9+**
+- **Git**
+- A **Groq API Key** (for the AI Agent)
+- A **PostgreSQL Database URI** (e.g., from Neon.tech or Supabase)
 
-⏱️ Time-Bound 2-Minute Refund Policy: Automated business logic allowing order cancellations and instant wallet refunds strictly within 2 minutes of placement; auto-updates status to Shipped thereafter.
+### Step-by-Step Setup
 
-💳 Dynamic Virtual Vault (Wallet System): Simulated wallet allocated to users upon registration, supporting dynamic deductions, instant credit refunds, and interactive recharge popups.
-
-👑 Role-Based Access Control (RBAC): Distinct User Shopping Portal and Admin Control Panel for full CRUD operations and revenue analytics.
-
-⚡ High-Performance Caching & Cloud Storage: Integrated with PostgreSQL (Neon DB / Supabase) and Streamlit @st.cache_resource for low-latency state persistence.
-
-🛠️ Architecture & Tech Stack
-
-Frontend & UI: Python, Streamlit (Custom CSS Glassmorphism styling)
-
-AI Orchestration & Agent Framework: LangChain (Tools, System Prompt Engineering, Conversation Buffer)
-
-LLM Engine: Groq API (openai/gpt-oss-120b)
-
-Backend & Database: PostgreSQL (psycopg2-binary), Pandas
-
-Deployment & Cloud Infrastructure: Streamlit Community Cloud
-
-🚀 Getting Started (Installation & Setup)
-
-Follow these steps to clone and run A2Z-Kart locally on your environment.
-
-1. Prerequisites
-
-Ensure you have the following installed/configured:
-
-Python 3.10+ installed on your machine.
-
-A free Groq API Key from console.groq.com.
-
-A free PostgreSQL Database URL from Neon.tech or Supabase.com.
-
-2. Clone the Repository
-
+**1. Clone the repository:**
+```bash
 git clone https://github.com/Bunnnyyy2005/A2Z_KART.git
 cd A2Z_KART
+```
 
-
-3. Create & Activate Virtual Environment
-
-On Windows:
-
+**2. Create and activate a virtual environment:**
+```bash
+# For Windows
 python -m venv venv
 venv\Scripts\activate
 
-
-On macOS / Linux:
-
+# For Mac/Linux
 python3 -m venv venv
 source venv/bin/activate
+```
 
-
-4. Install Dependencies
-
+**3. Install dependencies:**
+```bash
 pip install -r requirements.txt
+```
 
+**4. Configure Environment Variables (Secrets):**
+Create a directory named `.streamlit` in the root folder, and inside it, create a file named `secrets.toml`:
+```toml
+# .streamlit/secrets.toml
+GROQ_API_KEY = "gsk_your_groq_api_key_here"
+DATABASE_URL = "postgresql://user:password@host.region.aws.neon.tech/dbname"
+```
 
-5. Environment Secrets Setup
-
-Create a .streamlit/secrets.toml file in the root directory and add your credentials:
-
-GROQ_API_KEY = "your_groq_api_key_here"
-DATABASE_URL = "postgresql://username:password@your-database-host.com/dbname"
-
-
-6. Run the Application
-
+**5. Launch the Application:**
+```bash
 streamlit run app_streamlit.py
+```
 
+---
 
-Open your browser at http://localhost:8501.
+## 🎯 3. Application Usage Guide
 
-📖 User Guidance & Operating Manual
+*Note: If testing the deployed Streamlit app, please "wake" the app if it has gone to sleep due to inactivity.*
 
-A) 👤 User Interface: Shopping Portal
+### A. User Interface (For Industrial Procurement)
 
-Step-by-Step Operating Guide:
+1. **Authentication:** 
+   - Navigate to the platform and **Register/Log-in** with your details. (Press ENTER after filling out fields).
+   - Upon initial registration, your digital vault is credited with starting funds.
+2. **Product Discovery & Automated Cart:** 
+   - Browse the trending items catalog. 
+   - Select the desired quantity and click **"ADD-via-AI"**. This automatically pre-fills the AI chat-box with your intent.
+3. **Agentic Checkout:**
+   - The AI Agent (Hamza) will intercept the request and prompt for your password to authorize the transaction.
+   - Enter your correct password in the chat to successfully place the order.
+4. **Time-Bound Cancellations:**
+   - Changed your mind? You have a strict **2-minute window** to cancel the order before it ships.
+   - Simply tell the agent: *"I want to cancel my last order."*
+   - Provide your password when prompted by the agent to execute the rollback.
+5. **Wallet Management:** 
+   - Your dynamic wallet balance is displayed in the top-right corner. 
+   - Need more funds for testing? Click the **Recharge Vault** link at the top to simulate adding funds.
+6. **Conversational Commerce:** 
+   - You can bypass the UI entirely and chat directly with the agent (e.g., *"Place an order for 5 tons of TMT bars"* or *"What is the best structural steel under ₹50,000?"*). 
+7. **Order Tracking:** 
+   - View your real-time **Purchase Details** at the bottom of the interface. 
+   - Click **LOG OUT** when finished.
 
-Account Registration / Login:
+### B. Administrator Control Panel (CRUD & Analytics)
 
-Open the app and navigate to the Register or Login tab.
+To access the backend controls, use the following default credentials:
+- **Email:** `admin.a2zkart@gmail.com`
+- **Password:** `admin1234`
 
-Enter your credentials (Name, Email, Phone, Password).
+1. **Inventory Management (Create):** Use the `ADD_NEW_PRODUCT` dashboard to deploy new items to the store by defining Name, Image URL, Price, and Specifications.
+2. **Catalog Refinement (Update):** Modify pricing, specifications, or images via the `EDIT_PRODUCT` dashboard.
+3. **Deprecation (Delete):** Remove outdated stock utilizing the `DELETE_PRODUCT` dashboard.
+4. **Platform Configuration:** Dynamically update the vault recharge link provided to users.
+5. **Database & Analytics Observation:** Monitor system health and view raw data frames for User Details, Global Orders, Product Catalogs, and Total App Revenue. (Data can be exported as `.CSV` files).
 
-Upon new registration, a randomized virtual cash balance ($\text{₹10,000} - \text{₹50,000}$) is automatically credited to your Vault.
+---
 
-Browsing & 1-Click AI Ordering:
+## 🚀 4. Future Development & Scaling Scope
 
-Browse products under 🔥 Trending Products.
+- **Microservices Architecture Migration:** Decouple the monolithic Streamlit application by building a dedicated backend using **FastAPI** (Python) and a modernized frontend utilizing **React.js** or **Next.js**.
+- **Vector Search & RAG Integration:** Implement Retrieval-Augmented Generation (RAG) using Pinecone or Qdrant to allow the AI agent to search through thousands of complex industrial specifications or PDF technical datasheets instantly.
+- **Enterprise Authentication:** Integrate OAuth2.0 and JWT (JSON Web Tokens) for robust session management, replacing the current token/cookie structure.
+- **Real-World Payment Gateways:** Transition the simulated wallet logic to live transactional APIs using Stripe or Razorpay Webhooks.
+- **Advanced Agentic Tools:** Equip the LangChain agent with additional tools for real-time delivery tracking integrations, invoice generation, and predictive restock alerts via email.
 
-Adjust the product Quantity and click "Add via HAMZA".
-
-You will automatically be routed to the AI Chat Copilot.
-
-Password Security Verification:
-
-Before executing any transaction, HAMZA will prompt: "Are you sure you want to place this order? Please enter your password."
-
-Enter your correct password. Upon successful validation, the order is confirmed and money is deducted from your Vault.
-
-Time-Bound Order Cancellation (2-Minute Policy):
-
-If you change your mind, you have 2 minutes from the time of ordering to request a cancellation.
-
-Tell HAMZA: "I want to cancel my last order" or specify the Order ID (e.g., ORD-A1B2C3).
-
-Enter your password when prompted. The order status updates to Cancelled, and full funds are immediately credited back to your Vault.
-
-Note: If 2 minutes pass, the background background task updates the status to Shipped, and cancellation is blocked.
-
-Recharging Vault Cash:
-
-Need more funds? Click the 🔋 Recharge Vault (Free Cash) button at the top left.
-
-Claim instant $\text{₹10,000}$ bonus credits and interact with sponsored link extensions. Your dynamic balance updates immediately in the top navbar.
-
-Conversational Queries & Recommendations:
-
-Ask HAMZA natural questions like: "Show me the best phones under 30,000", "Check my vault balance", or "What electronics do you sell?".
-
-Order History & Logout:
-
-View all your past transactions under 🛒 Your Recent Orders at the bottom of the page.
-
-Click Logout 🚪 when finished.
-
-B) 👑 Admin Interface: Store Control Panel
-
-Access Credentials:
-
-Email: admin.a2zkart@gmail.com
-
-Password: admin1234
-
-Admin Capabilities & Steps:
-
-Product Inventory Management (CRUD):
-
-➕ Add New Product: Enter Product Name, Price ($\text{₹}$), Specification details, and Image URL (Unsplash or direct image link) in the form, then click Publish Product 🚀.
-
-✏️ Edit Product: Select any existing item from the dropdown menu to dynamically update its Name, Specifications, Price, or Image.
-
-🗑️ Delete Product: Select a product to safely purge it from the store catalog.
-
-Recharge Link Manager:
-
-Dynamically update the sponsored promotional link shown to users in their Vault recharge popovers.
-
-Live System Database Monitors:
-
-Real-time monitoring tabs displaying four main database tables:
-
-Orders: Live updates on customer orders, order groups, unit prices, status (Processing, Shipped, Cancelled), and timestamp.
-
-Items Catalog: Master inventory overview.
-
-App Revenue: Real-time cumulative company vault balance tracking store profits.
-
-Users Info: User accounts and vault balances.
-
-🔮 Future Enhancements & Roadmap
-
-Here is how A2Z-Kart can be scaled into a full-scale enterprise production system:
-
-🚀 Production Architecture Migration:
-
-Decouple frontend and backend by replacing Streamlit with FastAPI for core API routes and React.js / Next.js for a modern, responsive single-page frontend.
-
-💳 Real Payment Gateway Integration:
-
-Integrate Razorpay / Stripe API webhooks alongside the simulated Vault system for real-world online card/UPI payments.
-
-🔍 Vector Search & RAG (Retrieval-Augmented Generation):
-
-Integrate Vector Databases (Qdrant / ChromaDB) using embeddings (text-embedding-3-small) to enable semantic search across catalog specifications (e.g., searching for "laptops good for video editing" instead of strict name matching).
-
-🎙️ Voice-Activated Shopping:
-
-Integrate Whisper API (Voice-to-Text) and ElevenLabs (Text-to-Speech) to allow users to talk directly to HAMZA via voice input.
-
-📲 Real-Time Push & WhatsApp Notifications:
-
-Incorporate Twilio / SendGrid APIs to send instant SMS, Email receipts, and WhatsApp tracking updates when orders are placed or shipped.
-
-🤝 Contributing
-
-Contributions are welcome! Feel free to fork this repository, open issues, or submit pull requests to improve the codebase.
-
-📜 License
-
-Distributed under the MIT License. See LICENSE for more information.
+<br/>
+<div align="center">
+  <p>Engineered with ❤️ for the Future of Commerce</p>
+</div>
