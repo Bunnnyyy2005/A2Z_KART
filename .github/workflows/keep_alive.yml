@@ -2,13 +2,13 @@ name: Keep Streamlit App Awake
 
 on:
   schedule:
-    # Runs every 4 hours (At minute 0 of every 4th hour)
+    # Runs every 4 hours
     - cron: '0 */4 * * *'
-  workflow_dispatch: # Allows you to trigger it manually for testing
+  workflow_dispatch: # Allows you to trigger it manually
 
 jobs:
   ping-app:
-    runs-size: ubuntu-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Send HTTP Ping Request
         run: |
