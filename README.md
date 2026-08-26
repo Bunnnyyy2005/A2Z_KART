@@ -129,5 +129,5 @@ To access the backend controls, use the following default credentials:
 
 <br/>
 <div align="center">
-  <p>Engineered with ❤️ for the Future of Commerce</p>
+  <p>Engineered with ❤️ from your AVINASH</p>
 </div>
