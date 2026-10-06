@@ -1,15 +1,1 @@
-name: Keep Streamlit App Awake
 
-on:
-  schedule:
-    # Runs every 4 hours
-    - cron: '0 */4 * * *'
-  workflow_dispatch: # Allows you to trigger it manually
-
-jobs:
-  ping-app:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Send HTTP Ping Request
-        run: |
-          curl -I "https://a2zkart.streamlit.app"
