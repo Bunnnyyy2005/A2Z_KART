@@ -1,0 +1,10 @@
+.venv/
+models/
+.env
+*.db*
+__pycache__/
+.deepeval*/
+.pytest_cache/
+*.log
+*.jsonl
+.azure/
