@@ -1,0 +1,43 @@
+name: Agent quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt deepeval==4.3.7
+      - run: python download.py
+      - run: python train.py
+      - run: python evaluate_agent.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaluation
+          path: report.json
+      - name: Deploy evaluated adapter to existing Azure Container App
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_AZURE == 'true'
+        env:
+          AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+          APP: ${{ vars.AZURE_APP }}
+          GROUP: ${{ vars.AZURE_GROUP }}
+          REGISTRY: ${{ vars.AZURE_REGISTRY }}
+        run: |
+          az login --service-principal --username "$(jq -r .clientId <<< "$AZURE_CREDENTIALS")" \
+            --password "$(jq -r .clientSecret <<< "$AZURE_CREDENTIALS")" \
+            --tenant "$(jq -r .tenantId <<< "$AZURE_CREDENTIALS")" --output none
+          az acr login --name "$REGISTRY"
+          image="$REGISTRY.azurecr.io/kart:$GITHUB_SHA"
+          docker build -t "$image" .
+          docker push "$image"
+          az containerapp update -g "$GROUP" -n "$APP" --image "$image" --min-replicas 0 --max-replicas 1 --output none

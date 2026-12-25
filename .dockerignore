@@ -1,0 +1,8 @@
+*
+!*.py
+!requirements.txt
+!index.html
+!charts.js
+!report.json
+!models/
+models/voice.zip

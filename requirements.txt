@@ -1,5 +1,10 @@
-streamlit
-pandas
-langchain-groq
-langchain-core
+fastapi==0.168.4
+uvicorn
 psycopg2-binary
+mcp==1.30.0
+torch==2.16.0
+transformers==4.57.6
+peft==0.22.0
+vosk
+python-dotenv
+httpx
