@@ -1,7 +1,4 @@
 """Held-out wording families, never imported by the trainer."""
-import json
-from pathlib import Path
-
 import torch
 import model
 from train import training_data

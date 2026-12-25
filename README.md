@@ -1,6 +1,17 @@
 # A2Z Kart
 
-A FastAPI shopping assistant built on the original A2Z Kart order and vault schema. SmolLM2-135M-Instruct selects one of six intents using constrained next-token scores. A LoRA adapter trains the last six attention blocks on 48 examples. Python parses quantities and IDs. An in-process FastMCP server returns typed results. Each server instance captures the authenticated customer ID.
+A FastAPI shopping assistant built on the original A2Z Kart order and vault schema. SmolLM2-135M-Instruct scores six intents. LoRA adapts the last six attention blocks on 192 examples from 48 seeds. Python parses quantities and IDs. Each FastMCP server instance captures the authenticated customer ID and can only propose purchases or cancellations. Approval rechecks eligibility in a single database transaction.
+
+## Results
+
+Open **Evaluation** to explore accuracy by intent, confusion matrices and DeepEval results. The [local report](report.json) covers 60 held-out synthetic requests with 20 greeting and suffix variations each. Variations within a family are correlated. These scores measure intent classification. Real customer success needs separate measurement.
+
+| CPU run | Correct | Accuracy |
+| --- | ---: | ---: |
+| Base | 434 / 1,200 | 36.2% |
+| LoRA | 1,034 / 1,200 | 86.2% |
+
+The adapter classified 48 of 200 cancellation requests as order lookups. Explicit commands such as `cancel ORD-ABC123` use deterministic routing. Purchases had the lowest recall at 149/200.
 
 ## Run locally
 
@@ -17,15 +28,15 @@ python -m venv .venv
 
 After setup only the last command is needed. Open http://127.0.0.1:8000 and create an account. Local SQLite includes three products and ₹10,000 in simulated funds. Try `Catalog`, `Buy 2 of item 1`, `My balance`, `My orders`, then `Cancel ORD-…` with the actual receipt ID within two minutes. A preview expires in 90 seconds. Each approved transaction records its decision and ledger changes together. Voice recording uses local English Vosk and displays a transcript for editing. Spoken replies use browser speech synthesis.
 
-Set `DATABASE_URL` in an ignored .env file to use Neon with SSL. Startup creates missing tables including decisions. Successful legacy logins migrate plaintext passwords to salted hashes. Use a demo database because approvals change real records in that database. The UI covers customer ordering, one item type per purchase. The old admin and recharge pages are outside this build.
+Set `DATABASE_URL` in the ignored .env file to use Neon with SSL. Startup creates missing tables including decisions. Successful legacy logins migrate plaintext passwords to salted hashes. Approvals change records in the configured database. Set a random `KART_ADMIN_KEY` in .env for **Admin** access. The dashboard includes catalog editing, store totals, recent accounts and orders, the recharge link, audit events and model telemetry.
 
-The default route uses local files only. Setting `GROQ_FREE_KEY` opts into sending the request text to Groq on low confidence or model failure. Use a free-only account. No payment integration exists. Cost in traces represents assumed incremental API spend on free plans, excluding hardware and hosting. The hosted route is simulated in tests.
+Try `Find wireless accessories`, `Buy two of the first one` and `Make it three`. Local MiniLM ranks names and specifications by cosine similarity. For multiple results, the local model reads up to three retrieved records and generates a constrained choice between a price summary and a specification list. Python fills the answer from the source rows and shows product IDs. `Compare laptops under 60000` explicitly selects the price summary. Follow-up references are session-scoped. Review the exact preview before approving.
+
+Inference defaults to local files. On a free-only account, `ENABLE_GROQ=1` with `GROQ_API_KEY` opts into sending request text to Groq on low confidence or model failure. Traces assume zero API spend under free quotas. The hosted route is simulated in tests.
 
 ## Evaluation and operations
 
-`evaluate_agent.py` uses DeepEval LLMTestCase and a deterministic custom metric. It runs against temporary SQLite, disables real hosted calls and compares base and adapter on the same 18 requests. On the local CPU run the base scored 8/18, LoRA 18/18 and routing 18/18. All 31 component and pipeline checks passed. These are development cases used during iteration. Measure generalization on fresh examples before extrapolating from them.
-
-Quality CI retrains on pushes and pull requests. The base is a reference. Any failed adapter, routing or component case fails the job. Require the `eval` check in the main branch ruleset to enforce the gate.
+`evaluate_agent.py` uses DeepEval LLMTestCase and a deterministic custom metric against temporary SQLite. GitHub retrains on pull requests and main pushes. The required `eval` check gates on at least 85% held-out accuracy, improvement over the base, 18 development cases for both adapter and router, and all component and pipeline checks. CI uploads its report as a workflow artifact.
 
 `traces.jsonl` records customer ID, request ID, route, fallback, confidence, prompt version, timing, estimated spend and tool. Join request ID to decisions.request_id for approvals. Run `python agent.py` after 40 requests to compare the latest two 20-request windows. A shift of 25 percentage points in tool frequency triggers a report. Review labeled cases to diagnose quality changes.
 

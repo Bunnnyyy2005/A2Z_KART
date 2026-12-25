@@ -103,7 +103,12 @@ def pipeline():
             check("admin", "save", alice.post("/admin/products", json=product, headers=headers).status_code, 200)
             check("admin", "summary", alice.get("/admin", headers=headers).json()["users"], 2)
         hit = chat(alice, "find headphones for commuting under 1000")
-        check("retrieval", "source", hit["message"].startswith("#4 "), True)
+        products = [line for line in hit["message"].splitlines() if line.startswith("#")]
+        check("retrieval", "top source", products[0], "#4  Headphones · ₹900 — Noise isolation for commuting")
+        from search import answer
+        comparison_text, sources = answer([(9, "Desk lamp", 150, "LED"), (8, "Desk lamp", 200, "USB")],
+                                          "compare desk lamps")
+        check("retrieval", "grounded comparison", ("#9 at ₹150" in comparison_text, sorted(sources)), (True, [8, 9]))
         check("memory", "reference", "Headphones" in chat(alice, "buy the first one")["message"], True)
         check("memory", "quantity", "₹2700" in chat(alice, "make it three")["message"], True)
         check("memory", "session separation", chat(bob, "buy the first one")["approval"], None)
@@ -155,7 +160,10 @@ if __name__ == "__main__":
         print(f"{name}: {int(sum(values))}/{len(values)}")
         if name not in {"base", "holdout_base", "holdout_lora"} and not all(values):
             failed.append(name)
-    if sum(results["holdout_lora"]) <= sum(results["holdout_base"]):
+    correct = sum(results["holdout_lora"])
+    if correct < 0.85 * report["requests"]:
+        failed.append("85% intent accuracy")
+    if correct <= sum(results["holdout_base"]):
         failed.append("held-out improvement")
     report["checks"] = {key: [int(sum(scores)), len(scores)] for key, scores in results.items()}
     Path("report.json").write_text(json.dumps(report, indent=2))

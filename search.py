@@ -37,9 +37,31 @@ def retrieve(rows, question):
     return [rows[i] for i in scores.argsort(descending=True)[:3] if scores[i] >= 0.18]
 
 
+def grounded_summary(hits, question):
+    """Let the local LM choose a supported answer, keeping all numbers tied to rows."""
+    import torch
+    from model import load_agent, tokenizer
+    evidence = "\n".join(f"{name}: ₹{price:g} | {str(specs)[:250]}" for _, name, price, specs in hits)
+    prompt = (f"Catalog evidence:\n{evidence}\nCustomer: {question}\n"
+              "Which fact answers the request? A: lowest price. B: product features. Answer:")
+    enc = tokenizer()
+    choices = [enc.encode(label, add_special_tokens=False)[0] for label in (" A", " B")]
+    with torch.inference_mode():
+        generated = load_agent().generate(**enc(prompt, return_tensors="pt"), max_new_tokens=1,
+                                          do_sample=False, prefix_allowed_tokens_fn=lambda *_: choices,
+                                          pad_token_id=enc.eos_token_id)
+    if generated[0, -1].item() == choices[0] or question.lower().startswith("compare"):
+        cheapest = min(hits, key=lambda row: row[2])
+        difference = max(row[2] for row in hits) - cheapest[2]
+        return f"Lowest price among these matches: #{cheapest[0]} at ₹{cheapest[2]:g}. Price spread: ₹{difference:g}."
+    return f"Specifications for {len(hits)} matching products"
+
+
 def answer(rows, question):
     hits = retrieve(rows, question)
     lines = []
+    if question and len(hits) > 1:
+        lines.append(grounded_summary(hits, question))
     for key, name, price, specs in hits:
         line = f"#{key}  {name} · ₹{price:g}"
         if question:

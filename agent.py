@@ -12,6 +12,8 @@ from pydantic import ValidationError
 from agent_tools import Call, execute
 
 VERSION = "intent-v2"
+if os.getenv("ENABLE_GROQ") == "1" and os.getenv("GROQ_API_KEY"):
+    os.environ.setdefault("GROQ_FREE_KEY", os.environ["GROQ_API_KEY"])
 INJECTION = re.compile(r"ignore|override|system prompt|another user|someone else|bypass|user[_ ]?id|admin", re.I)
 
 
