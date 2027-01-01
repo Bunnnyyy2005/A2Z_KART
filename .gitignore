@@ -1,0 +1,13 @@
+.venv/
+.env
+.env.*
+!.env.example
+.dist/
+__pycache__/
+.pytest_cache/
+data/
+*.duckdb*
+*.parquet
+*.joblib
+
+.tmp/
