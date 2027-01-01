@@ -152,6 +152,13 @@ For a quick routing check in the web environment, run the following command.
 python -c "from backend.agent import Message, interpret; p=interpret(Message(text='Find laptops under 60000')); assert p.action=='search' and p.max_price==60000; print('Catalog routing OK')"
 ```
 
+Run the same offline assistant checks as GitHub Actions without database credentials or a Groq key.
+
+```sh
+python -m pip install pytest
+python -m pytest tests/test_api.py -q -k "catalog_conversation or groq_routing or tool_recovery or block_before_planning or missing_item_clarifies or catalog_synonyms or clothing_chat or groq_key_config or provider_outage or budget_and_comparison or available_cart_tools"
+```
+
 For the full research environment, install the pinned dependencies in a separate Python 3.12 virtual environment. Use a dedicated test database with the imported catalog. The complete suite expects the generated ranker and reports from the research runs. Commerce tests roll back database writes.
 
 ```sh

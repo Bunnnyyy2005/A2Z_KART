@@ -1,0 +1,17 @@
+name: Shopping assistant evaluation
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-web.txt pytest
+      - name: Evaluate catalog routing, guardrails and provider recovery offline
+        run: python -m pytest tests/test_api.py -q -k "catalog_conversation or groq_routing or tool_recovery or block_before_planning or missing_item_clarifies or catalog_synonyms or clothing_chat or groq_key_config or provider_outage or budget_and_comparison or available_cart_tools"
+      - run: node --check static/app.js && node --check static/analytics.js
