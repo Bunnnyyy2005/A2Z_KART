@@ -1,133 +1,188 @@
-<div align="center">
-  <br />
-  <img src="https://img.icons8.com/nolan/96/artificial-intelligence.png" alt="AI Agent"/>
-  <h1><b>A2ZKART: Autonomous E-Commerce Procurement Agent</b></h1>
-  <p>An enterprise-grade B2B e-commerce platform driven by an autonomous AI agent, designed for seamless industrial procurement, real-time inventory management, and automated transaction processing.</p>
+# A2Z Kart
 
-  <!-- Badges -->
-  <p>
-    <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-    <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit" />
-    <img src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
-    <img src="https://img.shields.io/badge/Groq-8A2BE2?style=for-the-badge&logo=groq&logoColor=white" alt="Groq" />
-    <img src="https://img.shields.io/badge/LangChain-121212?style=for-the-badge&logo=chainlink&logoColor=white" alt="LangChain" />
-  </p>
-  
-  <p>
-    <a href="https://a2zkart.streamlit.app" target="_blank">
-      <img src="https://img.shields.io/badge/🌐_Live_Demo-Click_Here-success?style=for-the-badge" alt="Live Demo" />
-    </a>
-  </p>
-</div>
+**A conversational storefront for a 120,000-product catalog.** Search by budget and brand, compare options side by side, or build a bundle. The assistant proposes cart changes and the shopper confirms them. All prices are in INR. Payments and fulfillment are simulated.
 
----
+[Quick start](#quick-start) · [Demo conversation](#demo-conversation) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Troubleshooting](#troubleshooting)
 
-## 📖 1. Project Brief & Architecture
+![A shopper narrows the results to Dell laptops below ₹50,000. The chat and catalog show the same products.](static/storefront.png)
 
-A2Zkart replaces traditional, click-heavy e-commerce interfaces with an **Autonomous AI Agent**. Powered by large language models (`openai/gpt-oss-120b` via Groq) and orchestrated using **LangChain**, the agent natively handles the entire user journey—from natural language product discovery to placing orders and executing time-bound cancellations. 
+## Quick start
 
-The application utilizes a **Streamlit** frontend cached for sub-second UI responsiveness and is backed by a robust **PostgreSQL** cloud database for persistent transactional data. Strict domain limits are enforced via prompt engineering to ensure the agent operates exclusively within the procurement scope.
+Use **Python 3.12**, Git and an empty PostgreSQL database. You can use local PostgreSQL or [Neon](https://neon.tech/). A [Groq API key](https://console.groq.com/keys) enables open-ended questions. Explicit catalog commands work without a key. No Azure account is required.
 
----
+### 1. Clone the project
 
-## ⚙️ 2. How to Clone & Run Locally
-
-### Prerequisites
-- **Python 3.9+**
-- **Git**
-- A **Groq API Key** (for the AI Agent)
-- A **PostgreSQL Database URI** (e.g., from Neon.tech or Supabase)
-
-### Step-by-Step Setup
-
-**1. Clone the repository:**
-```bash
+```sh
 git clone https://github.com/Bunnnyyy2005/A2Z_KART.git
 cd A2Z_KART
 ```
 
-**2. Create and activate a virtual environment:**
+### 2. Create a virtual environment
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+Copy-Item .env.example .env
+New-Item -ItemType Directory -Force data/catalog
+```
+
+**macOS or Linux**
+
 ```bash
-# For Windows
-python -m venv venv
-venv\Scripts\activate
-
-# For Mac/Linux
-python3 -m venv venv
-source venv/bin/activate
+python3.12 -m venv .venv
+source .venv/bin/activate
+cp .env.example .env
+mkdir -p data/catalog
 ```
 
-**3. Install dependencies:**
-```bash
-pip install -r requirements.txt
+Run the remaining commands from the repository root with the environment active.
+
+```sh
+python -m pip install --upgrade pip
+python -m pip install -r requirements-web.txt
+python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-**4. Configure Environment Variables (Secrets):**
-Create a directory named `.streamlit` in the root folder, and inside it, create a file named `secrets.toml`:
-```toml
-# .streamlit/secrets.toml
-GROQ_API_KEY = "gsk_your_groq_api_key_here"
-DATABASE_URL = "postgresql://user:password@host.region.aws.neon.tech/dbname"
+The last command generates your private admin key. The web install skips the ML training libraries.
+
+### 3. Configure the database and keys
+
+Create an empty database in Neon and copy its connection string, or run `createdb a2zkart` with a local PostgreSQL account that can create databases. Edit the **.env** file you just created.
+
+| Variable | What to enter |
+| --- | --- |
+| `DATABASE_URL` | Your PostgreSQL connection string, e.g. `postgresql://USER:PASSWORD@localhost:5432/a2zkart`. Keep the SSL parameters supplied by Neon. |
+| `ADMIN_KEY` | The random value generated above. Used for admin and real analytics. |
+| `GROQ_API_KEY` | Your own API key for AI planning. Leave blank for the local demo. |
+| `GROQ_MODEL`, `GROQ_FALLBACK_MODELS` | Keep the defaults unless you need a different supported tool-calling model. |
+
+Keep credentials out of commits and chat. Restart the server after changing `.env`.
+
+### 4. Import the catalog once
+
+Download the [Amazon Products Dataset by Lokesh Parab](https://www.kaggle.com/datasets/lokeshparab/amazon-products-dataset). Rename the downloaded ZIP to **products.zip** and place it at **data/catalog/products.zip**. The archive must contain **Amazon-Products.csv** at its root. Leave it zipped.
+
+```sh
+python -m zipfile -l data/catalog/products.zip
+python -m pipelines.catalog --import-db --enrich
+python main.py
 ```
 
-**5. Launch the Application:**
-```bash
-streamlit run app_streamlit.py
+The importer prepares 120,000 qualifying products, builds the category hierarchy, imports the catalog and derives attributes and product relationships. It creates the `kart_v2` schema and refuses to replace it. The database user needs permission to create schemas and tables. `python main.py` creates the commerce tables and exits after printing **V2 commerce tables ready**.
+
+### 5. Start the app
+
+```sh
+python -m uvicorn main:app --reload
 ```
 
----
+Open [the storefront](http://127.0.0.1:8000). Select **Shopper sign in → Create a free account**. Use a demo password. Admin and real analytics use your `ADMIN_KEY`.
 
-## 🎯 3. Application Usage Guide
+Check [API health](http://127.0.0.1:8000/health), [one catalog result](http://127.0.0.1:8000/products?limit=1) and [interactive API docs](http://127.0.0.1:8000/docs). Health checks the server. The product request also verifies database access.
 
-*Note: If testing the deployed Streamlit app, please "wake" the app if it has gone to sleep due to inactivity.*
+**Next time**, activate the virtual environment and run only the Uvicorn command. Press **Ctrl+C** to stop.
 
-### A. User Interface (For Industrial Procurement)
+## Demo conversation
 
-1. **Authentication:** 
-   - Navigate to the platform and **Register/Log-in** with your details. (Press ENTER after filling out fields).
-   - Upon initial registration, your digital vault is credited with starting funds.
-2. **Product Discovery & Automated Cart:** 
-   - Browse the trending items catalog. 
-   - Select the desired quantity and click **"ADD-via-AI"**. This automatically pre-fills the AI chat-box with your intent.
-3. **Agentic Checkout:**
-   - The AI Agent (Hamza) will intercept the request and prompt for your password to authorize the transaction.
-   - Enter your correct password in the chat to successfully place the order.
-4. **Time-Bound Cancellations:**
-   - Changed your mind? You have a strict **2-minute window** to cancel the order before it ships.
-   - Simply tell the agent: *"I want to cancel my last order."*
-   - Provide your password when prompted by the agent to execute the rollback.
-5. **Wallet Management:** 
-   - Your dynamic wallet balance is displayed in the top-right corner. 
-   - Need more funds for testing? Click the **Recharge Vault** link at the top to simulate adding funds.
-6. **Conversational Commerce:** 
-   - You can bypass the UI entirely and chat directly with the agent (e.g., *"Place an order for 5 tons of TMT bars"* or *"What is the best structural steel under ₹50,000?"*). 
-7. **Order Tracking:** 
-   - View your real-time **Purchase Details** at the bottom of the interface. 
-   - Click **LOG OUT** when finished.
+Send each line separately in the same chat.
 
-### B. Administrator Control Panel (CRUD & Analytics)
+| Message | Expected behavior |
+| --- | --- |
+| Find laptops under 60000 | Search the catalog within budget |
+| Only Dell ones | Retain the budget and filter by brand |
+| Below 50k | Keep Dell and lower the price ceiling |
+| Compare the first two | Compare products from the current results |
+| Add the second one | Show a confirmation button |
+| Show my cart | Show confirmed items only |
 
-To access the backend controls, use the following default credentials:
-- **Email:** `admin.a2zkart@gmail.com`
-- **Password:** `admin1234`
+With Groq configured, start a new chat and ask **Which laptop would suit a college student under 60000 rupees?** The app sends your request and previous search context to Groq for tool selection. Product details and prices come from PostgreSQL.
 
-1. **Inventory Management (Create):** Use the `ADD_NEW_PRODUCT` dashboard to deploy new items to the store by defining Name, Image URL, Price, and Specifications.
-2. **Catalog Refinement (Update):** Modify pricing, specifications, or images via the `EDIT_PRODUCT` dashboard.
-3. **Deprecation (Delete):** Remove outdated stock utilizing the `DELETE_PRODUCT` dashboard.
-4. **Platform Configuration:** Dynamically update the vault recharge link provided to users.
-5. **Database & Analytics Observation:** Monitor system health and view raw data frames for User Details, Global Orders, Product Catalogs, and Total App Revenue. (Data can be exported as `.CSV` files).
+## Architecture
 
----
+```mermaid
+flowchart LR
+    UI[HTML / CSS / JavaScript] --> API[FastAPI]
+    API --> Agent[Shopping assistant]
+    Agent -->|Explicit request| Plan[Validated plan]
+    Agent -->|Open-ended request| Groq[Groq tool selection]
+    Groq --> Plan
+    Plan --> Search[Search and ranking]
+    Search --> DB[(PostgreSQL)]
+    API -->|Confirmed cart and order actions| DB
+    Training[Offline ML pipelines] --> Ranker[Optional LightGBM ranker]
+    Ranker --> Search
+    API --> Events[(SQLite counters)]
+    Events --> Dashboard[Analytics]
+    Reports[Offline reports] --> Dashboard
+```
 
-## 🚀 4. Future Development & Scaling Scope
+| Path | Responsibility |
+| --- | --- |
+| [main.py](main.py) | Authentication, catalog, wallet, cart, orders and administration |
+| [backend/agent.py](backend/agent.py) | Tool validation, provider fallback, product matching and bundles |
+| [backend/insights.py](backend/insights.py) | Monitoring and analytics |
+| [static/](static/) | Shopper, admin and analytics screens |
+| [pipelines/](pipelines/) | Catalog ingestion, synthetic shopping journeys, training and evaluation |
+| [tests/test_api.py](tests/test_api.py) | API, cart, order, agent and guardrail tests |
+| [legacy/](legacy/) | Earlier Streamlit version with separate dependencies |
 
-- **Microservices Architecture Migration:** Decouple the monolithic Streamlit application by building a dedicated backend using **FastAPI** (Python) and a modernized frontend utilizing **React.js** or **Next.js**.
-- **Vector Search & RAG Integration:** Implement Retrieval-Augmented Generation (RAG) using Pinecone or Qdrant to allow the AI agent to search through thousands of complex industrial specifications or PDF technical datasheets instantly.
-- **Enterprise Authentication:** Integrate OAuth2.0 and JWT (JSON Web Tokens) for robust session management, replacing the current token/cookie structure.
-- **Real-World Payment Gateways:** Transition the simulated wallet logic to live transactional APIs using Stripe or Razorpay Webhooks.
-- **Advanced Agentic Tools:** Equip the LangChain agent with additional tools for real-time delivery tracking integrations, invoice generation, and predictive restock alerts via email.
+## Evaluation
 
-<br/>
-<div align="center">
-  <p>Engineered with ❤️ from your AVINASH</p>
-</div>
+These are historical results from saved project reports. They do not describe current live traffic.
+
+| Measure | Result |
+| --- | ---: |
+| Scenarios passed across all routes | 231 / 238 |
+| Groq scenarios passed | 28 / 35 |
+| Synthetic hit rate at 10 | 61.38% |
+| Synthetic recall at 10 | 46.36% |
+| Synthetic discovery recall at 10 | 28.72% |
+
+The overall result includes locally handled commands. The Groq subset is small. The recommender performed better on repeat purchases than on unseen products. Synthetic scores do not establish real customer impact.
+
+### Tests and optional ML features
+
+The basic install uses catalog ranking. The Git repository excludes raw datasets, private monitoring records, trained models and generated reports. The synthetic dashboard needs report snapshots. Personalized ML ranking needs `data/models/live.npz`.
+
+For a quick routing check in the web environment, run the following command.
+
+```sh
+python -c "from backend.agent import Message, interpret; p=interpret(Message(text='Find laptops under 60000')); assert p.action=='search' and p.max_price==60000; print('Catalog routing OK')"
+```
+
+Run the same offline assistant checks as GitHub Actions without database credentials or a Groq key.
+
+```sh
+python -m pip install pytest
+python -m pytest tests/test_api.py -q -k "catalog_conversation or groq_routing or tool_recovery or block_before_planning or missing_item_clarifies or catalog_synonyms or clothing_chat or groq_key_config or provider_outage or budget_and_comparison or available_cart_tools"
+```
+
+For the full research environment, install the pinned dependencies in a separate Python 3.12 virtual environment. Use a dedicated test database with the imported catalog. The complete suite expects the generated ranker and reports from the research runs. Commerce tests roll back database writes.
+
+```sh
+python -m pip install -r requirements.txt
+python -m pytest tests -q -k "catalog_conversation or groq_routing or tool_recovery"
+```
+
+| Optional command | Purpose |
+| --- | --- |
+| `python -m pipelines.synthetic --journeys` | Generate the shopping simulation once from the prepared catalog |
+| `python -m pipelines.synthetic --journeys --check` | Audit generated shopping journeys |
+| `python -m backend.insights` | Refresh dashboard snapshots from prepared datasets |
+| `python -m pytest tests -q` | Run the full suite with project assets in place |
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| PowerShell blocks activation | Use `.\.venv\Scripts\python.exe` in place of `python` for each command. |
+| Import cannot find the CSV | Check ZIP filename, exact capitalization and nested directories. |
+| Schema already exists | Do not repeat the import. If import succeeded but enrichment failed, run `python -m pipelines.catalog --enrich`, then `python main.py`. |
+| Missing tables or empty catalog | Confirm the server and setup commands use the same database. Verify step 4 completed. |
+| AI rate limit | Respect the retry window. Try the explicit demo commands while waiting. Only authentication failures switch keys. |
+| No exact match | Check the interpreted brand and budget, then remove a filter or raise the price limit. |
+| Missing synthetic charts | The web install does not include the offline reports. Real analytics collects activity as you use the app. |
+
+The earlier Azure deployment has been retired. The optional [deployment helper](deploy.py) contains project-specific resource names and expects prebuilt assets. Running locally does not publish anything.

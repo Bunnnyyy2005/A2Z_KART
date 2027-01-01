@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2Z Kart · Shopping workspace</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/analytics.js"></script>
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><button class="logo" data-action="home" aria-label="A2Z Kart home"><svg viewBox="0 0 40 40"><path d="M4 8h6l5 19h17l5-14H13M17 33h1m11 0h1"/><path d="m22 7-4 10h6l-2 6 9-12h-7l2-4"/></svg>A2Z<span>Kart</span></button><nav id="nav"></nav></header>
+<main id="app"></main>
+<dialog id="modal"></dialog><aside id="toast" role="status"></aside>
+<template id="landing">
+<section class="landing">
+<div class="eyebrow"><i></i> WORKSPACE SELECTOR</div>
+<h1>Welcome to A2Z<span>Kart</span></h1>
+<p>Choose a workspace to get started.</p>
+<div class="tiles">
+<button class="tile" data-action="shop">
+<svg viewBox="0 0 300 164" aria-hidden="true">
+<defs><linearGradient id="bag" x2=".8" y2="1"><stop stop-color="#81faff"/><stop offset="1" stop-color="#0476e4"/></linearGradient></defs>
+<path fill="#10488f" stroke="#46bcff" d="M104 52l72-15 24 11 8 79-27 15-87-18z"/>
+<path fill="url(#bag)" d="m104 52 74 10 3 80-87-18z"/>
+<path fill="#47ccff" d="m104 52 72-15 24 11-22 14z"/>
+<path stroke="#afefff" stroke-width="6" fill="none" d="M122 68q1-67 39-43 9 6 6 49"/>
+<path fill="white" d="m141 81 4 13 13 6-14 3-6 14-4-15-14-6 15-3z"/>
+<path fill="#88efff" d="m213 26 4 11 10 4-10 4-4 11-4-11-10-4 10-4zM79 65l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+</svg>
+<strong>Shopping</strong><p>Discover products, compare options and shop with your AI assistant.</p><b>Start shopping <em>→</em></b></button>
+<button class="tile purple" data-action="admin">
+<svg viewBox="0 0 300 164" aria-hidden="true">
+<defs><linearGradient id="panel" x2=".9" y2="1"><stop stop-color="#b9a6ff"/><stop offset="1" stop-color="#5034cd"/></linearGradient></defs>
+<g transform="translate(76 42) skewY(-10)">
+<rect width="139" height="107" rx="12" fill="#38257e" stroke="#9874ff"/>
+<rect x="7" y="3" width="139" height="107" rx="12" fill="url(#panel)" stroke="#dfd6ff"/>
+<path d="M8 26h137" stroke="#e0ceff"/><path d="M20 15h1m9 0h1m9 0h1" stroke="white" stroke-linecap="round" stroke-width="4"/>
+<rect x="20" y="37" width="32" height="59" rx="5" fill="#5538ad"/>
+<path d="M66 42h61m-61 21h61M66 85h61" stroke="#392283" stroke-width="6" stroke-linecap="round"/>
+<path d="M82 42h2m24 21h2M91 85h2" stroke="#ede8ff" stroke-width="12" stroke-linecap="round"/>
+</g></svg>
+<strong>Admin</strong><p>Manage your catalog, update products and review orders and customers.</p><b>Open admin <em>→</em></b></button>
+<button class="tile green" data-action="analytics">
+<svg viewBox="0 0 300 164" aria-hidden="true">
+<defs><linearGradient id="bar" x2=".2" y2="1"><stop stop-color="#68ffdc"/><stop offset="1" stop-color="#00867b"/></linearGradient>
+<g id="column"><path fill="url(#bar)" d="M0 0 24 9v80L0 80z"/><path fill="#058578" d="m24 9 17-8v80l-17 8z"/><path fill="#9fffe9" d="m0 0 17-8 24 9-17 8z"/></g></defs>
+<use href="#column" transform="translate(82 96) scale(.9 .45)"/>
+<use href="#column" transform="translate(128 72) scale(.9 .75)"/>
+<use href="#column" transform="translate(174 43) scale(.9 1.1)"/>
+<path stroke="#8dffe5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" d="m75 77 40-33 22 5 35-33m-20 1 20-1-1 19"/>
+</svg>
+<strong>Analytics</strong><p>Explore synthetic datasets and track real shopping activity.</p><b>View analytics <em>→</em></b></button>
+</div></section></template>
+</body></html>
